@@ -1,0 +1,26 @@
+---
+###############################################################################
+# BDFR Core
+###############################################################################
+# Caculate core BDFR variables for installation and upgrade.
+#
+# Generates:
+#   _bdfr_client_id: str Oauth2 client ID for bdfr.
+#   _bdfr_client_secret: str Oauth2 client secret for bdfr.
+#   _bdfr_client_scopes: str Oauth2 client scopes for bdfr.
+#   _bdfr_client_backup_log_count: int number of log rotations to keep.
+#   _bdfr_client_max_wait_time: int max seconds for all backoff attempts.
+#   _bdfr_client_time_format: str time format to use.
+#   _bdfr_client_disabled_modules: list of modules to disable.
+#   _bdfr_bin: str python3 virtual environment binary.
+
+- name: 'core | set defaults where appropriate'
+  ansible.builtin.set_fact:
+    _bdfr_client_id:               '{{ bdfr_client_id or bdfr_default_client_id }}'
+    _bdfr_client_secret:           '{{ bdfr_client_secret or bdfr_default_client_secret }}'
+    _bdfr_client_scopes:           '{{ bdfr_client_scopes or bdfr_default_client_scopes }}'
+    _bdfr_client_backup_log_count: '{{ bdfr_client_backup_log_count or bdfr_default_client_backup_log_count }}'
+    _bdfr_client_max_wait_time:    '{{ bdfr_client_max_wait_time or bdfr_default_client_max_wait_time }}'
+    _bdfr_client_time_format:      '{{ bdfr_client_time_format or bdfr_default_client_time_format }}'
+    _bdfr_client_disabled_modules: '{{ bdfr_client_disabled_modules or bdfr_default_client_disabled_modules }}'
+    _bdfr_bin:  '{{ bdfr_venv_dir }}/bin/python3 -m bdfr'

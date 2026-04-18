@@ -1,0 +1,57 @@
+---
+###############################################################################
+# Bulk Virtual Environment
+###############################################################################
+# Configure Python Virtual Environment.
+
+- name: 'virtualenv | virtual environment configuration (may take a while)'
+  ansible.builtin.debug:
+    msg: |
+      Virtual environment is being configured. This will take a few minutes.
+
+- name: 'virtualenv | create environments location'
+  ansible.builtin.file:
+    path:  '{{ bdfr_venv_dir|dirname }}'
+    owner: 'root'
+    group: 'root'
+    mode:  0755
+    recurse: true
+    state: 'directory'
+  changed_when: false
+
+- name: 'virtualenv | create bdfr environment location'
+  ansible.builtin.file:
+    path:  '{{ bdfr_venv_dir }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    mode:  0755
+    recurse: true
+    state: 'directory'
+  changed_when: false
+
+- name: 'virtualenv | setup virtual environment'
+  ansible.builtin.pip:
+    virtualenv:         '{{ bdfr_venv_dir }}'
+    virtualenv_command: 'virtualenv'
+    virtualenv_python:  'python3'
+    extra_args: '--upgrade'
+    name:
+      - 'pip'
+      - 'setuptools'
+      - 'wheel'
+      - '{{ bdfr_default_bdfr_pip_package }}'
+  become: true
+  become_user: '{{ bdfr_user }}'
+  # Reference: https://github.com/ansible/ansible/issues/16048#issuecomment-229012509
+  vars:
+    ansible_ssh_pipelining: true
+
+- name: 'virtualenv | secure virtual environment'
+  ansible.builtin.file:
+    path:  '{{ bdfr_venv_dir }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    mode:  'a-st,g-w,o-rwx'
+    recurse: true
+    state: 'directory'
+  changed_when: false

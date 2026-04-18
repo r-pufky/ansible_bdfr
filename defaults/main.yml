@@ -1,0 +1,151 @@
+---
+###############################################################################
+# Bulk Downloader for Reddit Role Configuration
+###############################################################################
+
+# User that bdfr will run under. Assumes externally managed.
+bdfr_user:  'bdfr'
+bdfr_group: 'bdfr'
+
+# Create 'bulk' user if not detected? See: vars/main.yml.
+bdfr_create_user: false
+
+# Full path to virtualenv setup location.
+bdfr_venv_dir: '/opt/venvs/bdfr'
+
+###############################################################################
+# BDFR (Bulk Downloader for Reddit) General Configuration
+###############################################################################
+# Configures default BDFR options which are available to all BDFR instances to
+# use (config.cfg).
+#
+# Reference:
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit#configuration-file
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit/blob/development/bdfr/default_config.cfg
+
+# Custom Oauth2 client id (defaults to built-in). Default: ''.
+bdfr_client_id: ''
+
+# Custom Oauth2 client secret (defaults to built-in). Default: ''.
+bdfr_client_secret: ''
+
+# Oauth2 client scopes. Default: ['identity', 'history', 'read', 'save'].
+bdfr_client_scopes:
+  - 'identity'
+  - 'history'
+  - 'read'
+  - 'save'
+
+# Number of rotated logs to keep. Default: 3.
+bdfr_client_backup_log_count: 3
+
+# Download backoff max time limit in seconds. Default: 120.
+bdfr_client_max_wait_time: 120
+
+# Time format. Default: ISO (8601).
+bdfr_client_time_format: 'ISO'
+
+# Disable specific modules. Default: [].
+# Reference:
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit#disabling-modules
+bdfr_client_disabled_modules: []
+
+# User Oauth2 authentication token. Enabling authentication requires this to be
+# populated, otherwise an interactive prompt will appear. Generating an
+# authenication token REQUIRES interactivity as a URL must be clicked through
+# locally to capture it:
+#
+#   venv/python3 -m bdfr clone "/out/dir" --user me --saved --authenticate --config "/tmp/config.cfg"
+#
+# Add 'user_token' from config.cfg to 'bdfr_user_auth_token'.
+#
+# Default: ''.
+bdfr_user_auth_token: ''
+
+###############################################################################
+# BDFR (Bulk Downloader for Reddit) Instance Configuration
+###############################################################################
+# A BDFR instance is just specific set of configuration options (options.yml)
+# tied to a cronjob.
+#
+# Logs for each instance are automatically written to /var/log/bdfr/{JOB}.log;
+# this will override any 'log' options specified in instance options.
+#
+# bdfr_instance:
+#  job_name:
+#    # Use 'bdfr_user_auth_token' to authenticate as user 'me'? If token is not
+#    # set or invalid, this will lead to an interactive prompt for input.
+#    authenticate: false
+#
+#    # bdfr sync interval (per ansible cron special_time).
+#    period: 'weekly'
+#
+#    # Full path to root download destination.
+#    download_dest: '/data/downloads/bdfr'
+#
+#    # Download mode. 'download', 'archive', 'clone'. Default: download.
+#    download_mode: 'download'
+#
+#    # bdfr options to include in options YAML. This follows the options listed
+#    # on the bfdr site starting as subkeys in bdfr_options, and will be
+#    # included when bdfr is run. These should be converted to
+#    # lower_with_under, dropping the preceding --.
+#    options:
+#      file_scheme:     '{POSTID}'
+#      folder_scheme:   '{REDDITOR}/{DATE}-{SUBREDDIT}'
+#      format:          'json'
+#      make_hard_links: true
+#      no_dupes:        true
+#      search_existing: true
+#      sort:            'new'
+#      submitted:       true
+#      time:            'all'
+#      verbose:         1
+#      subreddit:
+#        - EarthPorn
+#        - CityPorn
+#      user:
+#        - user1
+#        - user2
+#
+# bdfr_instance:
+#   example_clone_user_submissions:
+#     authenticate:  false
+#     period:        'weekly'
+#     download_dest: '/data/downloads/bdfr'
+#     download_mode: 'clone'
+#     options:
+#       file_scheme:     '{POSTID}'
+#       folder_scheme:   '{REDDITOR}/{DATE}-{SUBREDDIT}'
+#       format:          'json'
+#       make_hard_links: true
+#       no_dupes:        true
+#       search_existing: true
+#       sort:            'new'
+#       submitted:       true
+#       time:            'all'
+#       verbose:         1
+#       user:
+#         - 'example_user_1'
+#         - 'example_user_2'
+#   example_clone_personal_saved_posts:
+#     authenticate:  true
+#     period:        'weekly'
+#     download_dest: '/data/downloads/personal-saved'
+#     download_mode: 'clone'
+#     options:
+#       file_scheme:     '{POSTID}'
+#       folder_scheme:   '{REDDITOR}/{DATE}-{SUBREDDIT}'
+#       format:          'json'
+#       make_hard_links: true
+#       no_dupes:        true
+#       search_existing: true
+#       sort:            'new'
+#       saved:           true
+#       time:            'all'
+#       verbose:         1
+#
+# Reference:
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit/blob/development/bdfr/configuration.py
+bdfr_instance: {}

@@ -1,0 +1,46 @@
+---
+###############################################################################
+# BDFR Configuration.
+###############################################################################
+# Setup BDFR (bulk downloader for reddit) to download reddit user posts.
+#
+# Config files must be writable as bdfr writes state changes to them.
+#
+# Args:
+#   _bdfr_user_home: str detected bdfr_user home directory.
+#   _bdfr_client_id: str Oauth2 client ID for bdfr.
+#   _bdfr_client_secret: str Oauth2 client secret for bdfr.
+#   _bdfr_client_scopes: str Oauth2 client scopes for bdfr.
+#   _bdfr_client_backup_log_count: int number of log rotations to keep.
+#   _bdfr_client_max_wait_time: int max seconds for all backoff attempts.
+#   _bdfr_client_time_format: str time format to use.
+#   _bdfr_client_disabled_modules: list of modules to disable.
+#   _bdfr_bin: str python3 virtual environment binary.
+
+- name: 'bdfr | generate general config location'
+  ansible.builtin.set_fact:
+    _bdfr_config: '{{ _bdfr_user_home }}/config.cfg'
+
+- name: 'bdfr | set logging directory'
+  ansible.builtin.file:
+    path:  '{{ bdfr_default_log_dir }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    state: 'directory'
+
+- name: 'bdfr | set configuration'
+  ansible.builtin.template:
+    src:   'bdfr/config.cfg.j2'
+    dest:  '{{ _bdfr_config }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    mode:  0600
+
+- name: 'bdfr | config bdfr instances'
+  ansible.builtin.include_tasks: 'bdfr_instance.yml'
+  vars:
+    job:     '{{ _bdfr_job.key }}'
+    config: '{{ _bdfr_job.value }}'
+  loop: '{{ bdfr_instance|default({})|dict2items }}'
+  loop_control:
+    loop_var: _bdfr_job

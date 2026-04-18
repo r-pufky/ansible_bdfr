@@ -1,0 +1,51 @@
+---
+###############################################################################
+# BDFR Configuration.
+###############################################################################
+# Setup bdfr (bulk downloader for reddit) to download reddit user posts.
+#
+# Config files must be writable as bdfr writes state changes to them.
+#
+# Args:
+#   job: str bdfr instance name.
+#   config: dict containing instance options.
+#   _bdfr_user_home: str detected bdfr_user home directory.
+#   _bdfr_client_id: str Oauth2 client ID for bdfr.
+#   _bdfr_client_secret: str Oauth2 client secret for bdfr.
+#   _bdfr_client_scopes: str Oauth2 client scopes for bdfr.
+#   _bdfr_client_backup_log_count: int number of log rotations to keep.
+#   _bdfr_client_max_wait_time: int max seconds for all backoff attempts.
+#   _bdfr_client_time_format: str time format to use.
+#   _bdfr_client_disabled_modules: list of modules to disable.
+#   _bdfr_bin: str python3 virtual environment binary.
+
+- name: 'bdfr instance | generate instance options'
+  ansible.builtin.set_fact:
+    _bdfr_options: '{{ _bdfr_user_home }}/{{ job }}.yml'
+    _bdfr_mode:    '{{ config.download_mode }} "{{ config.download_dest }}"'
+    _bdfr_auth:    '{{ "--authenticate --user me" if config.authenticate else "" }}'
+    _bdfr_log:     '--log "{{ bdfr_default_log_dir }}/{{ job }}.log"'
+
+- name: 'bdfr instance | set download options'
+  ansible.builtin.copy:
+    dest:  '{{ _bdfr_options }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    mode:  0600
+    content: '{{ config.options|to_nice_yaml(indent=2) }}'
+
+- name: 'bdfr | set download destination permissions'
+  ansible.builtin.file:
+    dest:  '{{ config.download_dest }}'
+    owner: '{{ bdfr_user }}'
+    group: '{{ bdfr_group }}'
+    recurse: true
+    state: 'directory'
+
+- name: 'bdfr | set cron execution'
+  ansible.builtin.cron:
+    name:         'bdfr {{ job }}'
+    special_time: '{{ config.period }}'
+    user:         '{{ bdfr_user }}'
+    job:          '{{ _bdfr_bin }} {{ _bdfr_mode }} {{ _bdfr_auth }} --config "{{ _bdfr_config }}" {{ _bdfr_log }} --opts "{{ _bdfr_options }}"'
+    state:        'present'

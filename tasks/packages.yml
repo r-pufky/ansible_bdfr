@@ -1,0 +1,16 @@
+---
+###############################################################################
+# BDFR Packages
+###############################################################################
+# Install packages.
+
+- name: 'packages | add packages (may take a while)'
+  ansible.builtin.debug:
+    msg: |
+      Packages are being installed. This will take a few minutes.
+
+- name: 'packages | install dependencies'
+  ansible.builtin.apt:
+    name: '{{ bdfr_default_packages }}'
+    update_cache: true
+    state: 'latest'

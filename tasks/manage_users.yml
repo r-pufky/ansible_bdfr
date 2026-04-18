@@ -1,0 +1,63 @@
+---
+###############################################################################
+# Manager BDFR Users
+###############################################################################
+# Check if user exists and create if enabled.
+#
+# Args:
+#   bdfr_user: string bdfr username.
+#   bdfr_group: string bdfr group.
+#   bdfr_create_user: boolean true to create role default user.
+#   bdfr_default_user: dict containing builitin.user options for bdfr.
+#   bdfr_default_group: dict containing builitin.group options for bdfr.
+#
+# Generates:
+#   _bdfr_user_home: str detected bdfr_user home directory.
+
+- name: 'manage users | confirm user exists'
+  ansible.builtin.command: 'id {{ bdfr_user }}'
+  register: _bdfr_user_exists
+  changed_when: _bdfr_user_exists.rc > 0
+  failed_when: false
+
+- name: 'manage users | confirm group exists'
+  ansible.builtin.command: 'groups {{ bdfr_group }}'
+  register: _bdfr_group_exists
+  changed_when: _bdfr_group_exists.rc > 0
+  failed_when: false
+
+- name: 'manage users | create bdfr group'
+  ansible.builtin.group:
+    name:  '{{ bdfr_default_group.name }}'
+    gid:   '{{ bdfr_default_group.gid }}'
+    state: 'present'
+  when: bdfr_create_user and _bdfr_group_exists.rc != 0
+
+- name: 'manage users | create bdfr user (logins disabled)'
+  ansible.builtin.user:
+    name:            '{{ bdfr_default_user.name }}'
+    group:           '{{ bdfr_default_user.group }}'
+    uid:             '{{ bdfr_default_user.uid }}'
+    shell:           '{{ bdfr_default_user.shell }}'
+    home:            '{{ bdfr_default_user.home }}'
+    comment:         '{{ bdfr_default_user.comment }}'
+    create_home:     '{{ bdfr_default_user.create_home }}'
+    password:        '{{ bdfr_default_user.password }}'
+    password_lock:   '{{ bdfr_default_user.password_lock }}'
+    update_password: '{{ bdfr_default_user.update_password }}'
+    expires:         '{{ bdfr_default_user.expires }}'
+    system:          '{{ bdfr_default_user.system }}'
+    state:           'present'
+  when: bdfr_create_user and _bdfr_user_exists.rc != 0
+
+- name: 'manage users | detect {{ bdfr_user }} home directory' # noqa no-changed-when always execute
+  ansible.builtin.command: 'echo ~{{ bdfr_user }}'
+  register: _bdfr_user_home_command
+
+- name: 'manage users | save home location'
+  ansible.builtin.set_fact:
+    _bdfr_user_home: '{{ _bdfr_user_home_command.stdout }}'
+
+- name: 'manage users | lockdown {{ bdfr_user }} home directory'
+  ansible.builtin.command: 'chmod -R go-rwx {{ _bdfr_user_home }}'
+  changed_when: false

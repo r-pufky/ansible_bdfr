@@ -1,0 +1,82 @@
+---
+###############################################################################
+# BDFR Dependencies
+###############################################################################
+# Default required packages for bdfr.
+
+bdfr_default_packages:
+  - 'python3'
+  - 'python3-pip'
+  - 'python3-virtualenv'
+  - 'python-is-python3' # youtube-dl requires '/usr/bin/python' (python3).
+
+bdfr_default_bdfr_pip_package: 'bdfr'
+
+bdfr_default_log_dir: '/var/log/bdfr'
+
+###############################################################################
+# BDFR (Bulk Downloader for Reddit) Default Options.
+###############################################################################
+# Default options for bdfr configuration. These are statically defined in the
+# source itself.
+#
+# Reference:
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit#configuration-file
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit/blob/development/bdfr/default_config.cfg
+
+# Custom Oauth2 client id (defaults to built-in). Default: ''.
+bdfr_default_client_id: 'U-6gk4ZCh3IeNQ'
+
+# Custom Oauth2 client secret (defaults to built-in). Default: ''.
+bdfr_default_client_secret: '7CZHY6AmKweZME5s50SfDGylaPg'
+
+# Oauth2 client scopes. Default: ['identity', 'history', 'read', 'save'].
+bdfr_default_client_scopes:
+  - 'identity'
+  - 'history'
+  - 'read'
+  - 'save'
+
+# Number of rotated logs to keep. Default: 3.
+bdfr_default_client_backup_log_count: 3
+
+# Download backoff max time limit in seconds. Default: 120.
+bdfr_default_client_max_wait_time: 120
+
+# Time format. Default: ISO (8601).
+bdfr_default_client_time_format: 'ISO'
+
+# Disable specific modules. Default: [].
+# Reference:
+# * https://github.com/aliparlakci/bulk-downloader-for-reddit#disabling-modules
+bdfr_default_client_disabled_modules: []
+
+###############################################################################
+# Default BDFR User Group
+###############################################################################
+# Default group settings if an bdfr user is force created.
+
+bdfr_default_group:
+  name: 'bdfr'
+  gid:  945
+
+###############################################################################
+# Default BDFR User Account
+###############################################################################
+# Default user settings if an bdfr user is force created.
+#
+# Logins are disabled.
+
+bdfr_default_user:
+  name:            'bdfr'
+  group:           'bdfr'
+  uid:             945
+  shell:           '/bin/bash'
+  home:            '/etc/bdfr'
+  comment:         'bdfr system account,,,'
+  create_home:     true
+  password:        '!'
+  password_lock:   true
+  update_password: 'always'
+  expires:         -1
+  system:          true

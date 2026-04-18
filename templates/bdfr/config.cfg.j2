@@ -1,0 +1,9 @@
+[DEFAULT]
+client_id = {{ _bdfr_client_id }}
+client_secret = {{ _bdfr_client_secret }}
+scopes = {{ _bdfr_client_scopes|join(', ') }}
+backup_log_count = {{ bdfr_client_backup_log_count }}
+max_wait_time = {{ _bdfr_client_max_wait_time }}
+time_format = {{ _bdfr_client_time_format }}
+disabled_modules = {{ _bdfr_client_disabled_modules|join(', ') }}
+user_token = {{ bdfr_user_auth_token|default(omit) }}
